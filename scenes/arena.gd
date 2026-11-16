@@ -58,7 +58,7 @@ func _process(_delta: float) -> void:
 	if not multiplayer.is_server():
 		return
 
-@rpc("any_peer", "reliable")
+@rpc("authority", "reliable")
 func announce_start_game(_random_seed, _peers):
 	state = State.STARTING
 

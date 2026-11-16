@@ -77,7 +77,7 @@ func _process(_delta: float) -> void:
 
 	# TODO: consider, the buttons are enabled/disabled depending on the state, so this is redundant
 	# we could just rely on whether or not the buttons are enabled/disabled
-	if state != State.DEFAULT and Input.is_action_just_pressed("cancel"):
+	if state != State.DEFAULT and state != State.PLAYING and Input.is_action_just_pressed("cancel"):
 		$LobbyUI/MarginContainer/VBoxContainer/Cancel.pressed.emit()
 
 	if state == State.DEFAULT and Input.is_action_just_pressed("one_player"):
@@ -164,8 +164,10 @@ func _on_server_disconnected() -> void:
 	for arena in $Matches.get_children():
 		arena.queue_free()
 
+	$LobbyUI.visible = true
 	reset_multiplayer_peer()
 	state = State.DEFAULT
+	$LobbyUI/MarginContainer/VBoxContainer/OnePlayer.grab_focus()
 
 func _on_host_2p_text_submitted(text):
 	if host_game(int(text), "2p"):
@@ -333,10 +335,13 @@ func try_match_making():
 
 		announce_boot_arena(match_id)
 
-@rpc("any_peer", "reliable")
+@rpc("authority", "reliable")
 func announce_boot_arena(match_id):
 	$LobbyUI/InfoMarginContainer/Label.text = ""
 	$LobbyUI.visible = false
+
+	if DisplayServer.get_name() != "headless":
+		state = State.PLAYING
 
 	var arena = load("res://scenes/arena.tscn").instantiate()
 	arena.match_id = match_id
@@ -415,13 +420,13 @@ func leave_match_for_peer(match_id):
 	var peer_ids = get_peer_ids_for_match(match_id)
 
 	for id in peer_ids:
-		if id == 1:
+		if id == 1 or not multiplayer.get_peers().has(id):
 			continue
 		announce_leave_match.rpc_id(id, match_id)
 
 	announce_leave_match(match_id)
 
-@rpc("any_peer", "reliable")
+@rpc("authority", "reliable")
 func announce_leave_match(match_id):
 	$LobbyUI.visible = true
 

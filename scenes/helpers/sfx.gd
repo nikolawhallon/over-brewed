@@ -1,6 +1,6 @@
 extends Node
 
-@rpc("any_peer", "call_local", "reliable")
+@rpc("authority", "call_local", "reliable")
 func announce_play_sfx(path: String) -> void:
 	var player := AudioStreamPlayer.new()
 	player.stream = load(path)

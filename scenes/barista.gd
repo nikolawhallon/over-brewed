@@ -197,7 +197,9 @@ func request_update_direction(new_direction):
 	if not multiplayer.is_server():
 		return
 
-	assert(peer_id == multiplayer.get_remote_sender_id())
+	if peer_id != multiplayer.get_remote_sender_id():
+		return
+
 	direction = new_direction
 
 	if direction != Vector2.ZERO:
