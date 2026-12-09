@@ -11,6 +11,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("Barista"):
 		if body.holding == "":
 			body.holding = "newspaper"
+			body.newspaper_hits = 0
 			var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 			for peer in NodeUtils.get_first_ancestor_in_group_for_node(self, "App").get_peer_ids_for_match(arena.match_id):
 				if peer == 1:

@@ -361,12 +361,19 @@ func request_mark_match_ready(match_id):
 	if not multiplayer.is_server():
 		return
 
-	mark_match_ready_for_peer(multiplayer.get_remote_sender_id(), match_id)
+	var peer_id = multiplayer.get_remote_sender_id()
+	if not get_peer_ids_for_match(match_id).has(peer_id):
+		return
+
+	mark_match_ready_for_peer(peer_id, match_id)
 
 func mark_match_ready_for_peer(peer_id, match_id):
 	assert(multiplayer.is_server())
 	if not matches.has(match_id):
 		print("WARN - matches does not have this match_id: ", match_id)
+		return
+
+	if matches[match_id]["state"] != "pending":
 		return
 
 	var peers = matches[match_id]["peers"]
@@ -408,6 +415,9 @@ func request_leave_match(match_id):
 	if not multiplayer.is_server():
 		return
 
+	if not get_peer_ids_for_match(match_id).has(multiplayer.get_remote_sender_id()):
+		return
+
 	leave_match_for_peer(match_id)
 
 func leave_match_for_peer(match_id):
@@ -439,9 +449,10 @@ func announce_leave_match(match_id):
 	matches.erase(match_id)
 	arena.queue_free()
 
-	if DisplayServer.get_name() != "headless":
-		reset_multiplayer_peer()
+	if DisplayServer.get_name() == "headless":
+		return
 
+	reset_multiplayer_peer()
 	state = State.DEFAULT
 	$LobbyUI/MarginContainer/VBoxContainer/OnePlayer.grab_focus()
 

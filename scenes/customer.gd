@@ -112,8 +112,11 @@ func _on_area_2d_body_entered(body: Node2D) -> void:
 				var cafe = get_node(cafe_path)
 				cafe.customer_left.emit(false)
 				cafe.release_slot(self.get_path())
+			elif state == State.ENTERING:
+				get_node(cafe_path).release_slot(self.get_path())
 			target = get_opposite_spawn_area_random_position()
 			state = State.LEAVING
+			body.register_newspaper_hit()
 			var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 			for peer in NodeUtils.get_first_ancestor_in_group_for_node(self, "App").get_peer_ids_for_match(arena.match_id):
 				if peer == 1:

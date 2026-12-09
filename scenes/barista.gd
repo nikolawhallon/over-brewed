@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 
 const SPEED = 50.0
+const NEWSPAPER_MAX_HITS = 3
 
 @export var peer_id = -1
 @export var direction = Vector2.ZERO
@@ -10,6 +11,7 @@ const SPEED = 50.0
 @export var skin_type = 1
 var facing = null
 var mouse_target = null
+var newspaper_hits = 0
 
 func init(initial_peer_id, initial_cafe, initial_global_position, initial_skin_type):
 	peer_id = initial_peer_id
@@ -137,6 +139,7 @@ func handle_barista_collision(other_barista):
 
 	if this_had_newspaper and other_barista.holding != "":
 		other_barista.holding = ""
+		register_newspaper_hit()
 		var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 		for peer in NodeUtils.get_first_ancestor_in_group_for_node(self, "App").get_peer_ids_for_match(arena.match_id):
 			if peer == 1:
@@ -146,6 +149,7 @@ func handle_barista_collision(other_barista):
 		Sfx.announce_play_sfx("assets/sfx/sfx_hit.wav")
 	if other_had_newspaper and holding != "":
 		holding = ""
+		other_barista.register_newspaper_hit()
 		var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 		for peer in NodeUtils.get_first_ancestor_in_group_for_node(self, "App").get_peer_ids_for_match(arena.match_id):
 			if peer == 1:
@@ -153,6 +157,17 @@ func handle_barista_collision(other_barista):
 			Sfx.announce_play_sfx.rpc_id(peer, "assets/sfx/sfx_hit.wav")
 
 		Sfx.announce_play_sfx("assets/sfx/sfx_hit.wav")
+
+func register_newspaper_hit():
+	if not multiplayer.is_server():
+		return
+
+	if holding != "newspaper":
+		return
+
+	newspaper_hits += 1
+	if newspaper_hits >= NEWSPAPER_MAX_HITS:
+		holding = ""
 
 func calculate_new_direction():
 	var keyboard_input = Vector2(

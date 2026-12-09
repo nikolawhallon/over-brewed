@@ -80,7 +80,7 @@ animation = &"burnt"
 shape = SubResource("CircleShape2D_26oqg")
 
 [node name="BrewTimer" type="Timer" parent="." unique_id=368679636]
-wait_time = 10.0
+wait_time = 7.0
 one_shot = true
 
 [node name="BurnTimer" type="Timer" parent="." unique_id=474478226]

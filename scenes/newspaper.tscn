@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dfibmidai58b1" path="res://scenes/newspaper.gd" id="1_orewu"]
 [ext_resource type="Texture2D" uid="uid://c4oan7pbb4tes" path="res://assets/newspaper.png" id="2_orewu"]
+[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="3_p4nqx"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_orewu"]
 radius = 4.0
@@ -19,6 +20,8 @@ texture = ExtResource("2_orewu")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=225658741]
 shape = SubResource("CircleShape2D_orewu")
+
+[node name="MatchVisibility" parent="." unique_id=1092736458 instance=ExtResource("3_p4nqx")]
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1524933014]
 replication_config = SubResource("SceneReplicationConfig_orewu")

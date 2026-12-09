@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cp1imi0s70jb1" path="res://scenes/vacuum_brew.tscn" id="4_qifwr"]
 [ext_resource type="PackedScene" uid="uid://cuiludgrbvfb0" path="res://scenes/comporton.tscn" id="6_7i37m"]
 [ext_resource type="PackedScene" uid="uid://tefqap5hltiu" path="res://scenes/vat.tscn" id="7_cc1jb"]
+[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="8_k2v7d"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ihqf0"]
 texture = ExtResource("2_ihqf0")
@@ -106,13 +107,9 @@ collision_mask = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DeliverySpot" unique_id=652179785]
 shape = SubResource("CircleShape2D_cc1jb")
 
+[node name="MatchVisibility" parent="." unique_id=1873402219 instance=ExtResource("8_k2v7d")]
+
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1512198300]
 replication_config = SubResource("SceneReplicationConfig_c2152")
 
-[connection signal="body_entered" from="Slot1" to="." method="_on_slot_1_body_entered"]
-[connection signal="body_exited" from="Slot1" to="." method="_on_slot_1_body_exited"]
-[connection signal="body_entered" from="Slot2" to="." method="_on_slot_2_body_entered"]
-[connection signal="body_exited" from="Slot2" to="." method="_on_slot_2_body_exited"]
-[connection signal="body_entered" from="Slot3" to="." method="_on_slot_3_body_entered"]
-[connection signal="body_exited" from="Slot3" to="." method="_on_slot_3_body_exited"]
 [connection signal="body_entered" from="DeliverySpot" to="." method="_on_delivery_spot_body_entered"]

@@ -148,11 +148,11 @@ animation = &"spoiled"
 shape = SubResource("CircleShape2D_p0s77")
 
 [node name="BrewTimer" type="Timer" parent="." unique_id=185410175]
-wait_time = 20.0
+wait_time = 30.0
 one_shot = true
 
 [node name="SpoilTimer" type="Timer" parent="." unique_id=1518131191]
-wait_time = 10.0
+wait_time = 15.0
 one_shot = true
 
 [node name="TimerProgress" parent="." unique_id=1472765837 instance=ExtResource("29_qh4vr")]

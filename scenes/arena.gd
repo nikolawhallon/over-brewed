@@ -17,9 +17,67 @@ var left_score = 0
 var right_score = 0
 var time_left = 180
 
+# each match needs its own physics space so that physics bodies
+# don't collide with physics bodies from other matches
+var physics_space = RID()
+
+func _enter_tree():
+	if not multiplayer.is_server() or physics_space.is_valid():
+		return
+
+	physics_space = PhysicsServer2D.space_create()
+	PhysicsServer2D.space_set_active(physics_space, true)
+	get_tree().node_added.connect(_on_node_added)
+
+func _exit_tree():
+	if get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.disconnect(_on_node_added)
+
+	if physics_space.is_valid():
+		PhysicsServer2D.free_rid(physics_space)
+		physics_space = RID()
+
+# all area and body nodes that are added to the arena need to be added to the arena's physics space
+func _on_node_added(node):
+	if not node is CollisionObject2D or not is_ancestor_of(node):
+		return
+
+	if node is Area2D:
+		PhysicsServer2D.area_set_space(node.get_rid(), physics_space)
+	else:
+		PhysicsServer2D.body_set_space(node.get_rid(), physics_space)
+
+# we have to manually move TileMapLayer collision bodies into the new physics space
+func move_tile_map_bodies_to_physics_space():
+	var space_state = get_world_2d().direct_space_state
+
+	for tile_map in find_children("*", "TileMapLayer", true, false):
+		var used_rect = tile_map.get_used_rect()
+		if used_rect.size == Vector2i.ZERO:
+			continue
+
+		var tile_size = Vector2(tile_map.tile_set.tile_size)
+		var shape = RectangleShape2D.new()
+		shape.size = (Vector2(used_rect.size) + Vector2(2, 2)) * tile_size
+
+		var query = PhysicsShapeQueryParameters2D.new()
+		query.shape = shape
+		query.transform = tile_map.global_transform * Transform2D(0.0, Rect2(used_rect).get_center() * tile_size)
+		query.collide_with_areas = false
+		query.collide_with_bodies = true
+
+		var moved = {}
+		for result in space_state.intersect_shape(query, 1024):
+			if result["collider"] == tile_map and not moved.has(result["rid"]):
+				moved[result["rid"]] = true
+				PhysicsServer2D.body_set_space(result["rid"], physics_space)
+
 func _ready():
 	if not multiplayer.is_server():
 		return
+
+	# a hack to get the TileMapLayer in the new physics space
+	get_tree().physics_frame.connect(move_tile_map_bodies_to_physics_space, CONNECT_ONE_SHOT)
 
 	for peer in NodeUtils.get_first_ancestor_in_group_for_node(self, "App").get_peer_ids_for_match(match_id):
 		if peer == 1:
@@ -114,9 +172,9 @@ func _on_left_cafe_customer_left(served) -> void:
 	var new_score = left_score
 	
 	if served == "coffee":
-		new_score = left_score + 1
-	elif served == "wine":
 		new_score = left_score + 2
+	elif served == "wine":
+		new_score = left_score + 3
 	for peer in NodeUtils.get_first_ancestor_in_group_for_node(self, "App").get_peer_ids_for_match(match_id):
 		if peer == 1:
 			continue
@@ -134,9 +192,9 @@ func _on_right_cafe_customer_left(served) -> void:
 	var new_score = right_score
 	
 	if served == "coffee":
-		new_score = right_score + 1
-	elif served == "wine":
 		new_score = right_score + 2
+	elif served == "wine":
+		new_score = right_score + 3
 	for peer in NodeUtils.get_first_ancestor_in_group_for_node(self, "App").get_peer_ids_for_match(match_id):
 		if peer == 1:
 			continue
